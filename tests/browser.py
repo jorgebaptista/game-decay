@@ -31,6 +31,9 @@ def run(browser, width, height, touch):
     page.goto("https://host.test/")
     frame = page.frames[1]
     frame.wait_for_selector("#actions button", timeout=5000)
+    frame.evaluate("document.fonts.ready")
+    assert frame.evaluate("""() => [...document.fonts].some(
+        font => font.family === 'Woodcut' && font.status === 'loaded')""")
     frame.evaluate("Module._beginGame(2)")
     frame.locator("body").evaluate("b => { b.tabIndex=-1; b.focus(); }")
 
@@ -60,6 +63,11 @@ def run(browser, width, height, touch):
     send("e")
     assert state() == "map"
     bounds()
+    for direction in "nsew":
+        button = frame.locator(f'#actions [data-key="{direction}"]')
+        assert button.inner_text() == direction.upper()
+        box = button.bounding_box()
+        assert min(box["width"], box["height"]) >= 44
     assert frame.locator("nav").evaluate("nav => nav.getBoundingClientRect().right <= innerWidth")
     if touch:
         frame.locator("#restart").tap()

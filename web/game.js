@@ -2,7 +2,6 @@ const el = id => document.getElementById(id);
 const root = el('game');
 let frame = {};
 const arrow = {ArrowUp:'n', ArrowDown:'s', ArrowLeft:'w', ArrowRight:'e'};
-const compass = {n:'↑', s:'↓', w:'←', e:'→'};
 const symbols = {'P':'hero', '@':'enemy', '?':'chest', '#':'wall'};
 
 // Each side clips a run of characters to the responsive map frame.
@@ -82,7 +81,8 @@ function actions(next) {
     button.setAttribute('aria-label', label);
     const kbd = document.createElement('kbd');
     kbd.textContent = key === ' ' ? 'Enter' : key.toUpperCase();
-    button.append(kbd, next.board ? compass[key] : label);
+    button.append(kbd);
+    if (!next.board) button.append(label);
     button.onclick = () => press(key);
     group.append(button);
   }

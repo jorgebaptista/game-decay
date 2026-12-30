@@ -1,5 +1,6 @@
 """Build the same C++17 game for a console, tests, or an offline itch.io page."""
 import argparse
+from base64 import b64encode
 import os
 from pathlib import Path
 import subprocess
@@ -43,6 +44,8 @@ def bundle():
     for marker, source in [("STYLE", "web/style.css"), ("LANDSCAPE", "web/landscape.js"),
                            ("INPUT", "web/game.js"), ("GAME", "build/decay.js")]:
         html = html.replace("%%" + marker + "%%", (ROOT / source).read_text(encoding="utf-8"))
+    font = (ROOT / "web/woodcut.woff2").read_bytes()
+    html = html.replace("%%FONT%%", b64encode(font).decode("ascii"))
     page = OUT / "index.html"
     page.write_text(html, encoding="utf-8")
     package("Decay-web.zip", page)

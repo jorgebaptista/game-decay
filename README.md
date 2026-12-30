@@ -40,6 +40,6 @@ The last command uses Docker and the pinned Emscripten SDK. With Emscripten 4.0.
 
 ## Origins
 
-Decay started as a C++ university project in 2021. The [original prototype](https://github.com/jorgebaptista/game-decay/tree/b891ccab967aae5c3eed17cca34935ce32fc32f8) preserves the coursework-era class design. This edition uses one turn-based game loop with separate console and browser interfaces. The game draws the title landscape with colored ASCII characters. Codex assisted with the new implementation, artwork and text.
+Decay started as a C++ university project in 2021. The [original prototype](https://github.com/jorgebaptista/game-decay/tree/b891ccab967aae5c3eed17cca34935ce32fc32f8) preserves the coursework-era class design. This edition uses one turn-based game loop with separate console and browser interfaces. The game draws the title landscape with colored ASCII characters. The browser build embeds Decay Woodcut, a fixed-width alphabet drawn for this game and included under the project's MIT license. Codex assisted with the new implementation, artwork and text.
 
 [MIT license](LICENSE)
