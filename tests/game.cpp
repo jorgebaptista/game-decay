@@ -98,6 +98,41 @@ struct GameTest {
         assert(game.phase == Phase::Won && hero.luck == 11);
     }
 
+    static void camera() {
+        for (char mode : {'e', 'n', 'h'}) {
+            Game game(42);
+            game.key(mode);
+            game.world.tiles.assign(23, std::string(23, '.'));
+            game.world.goblins = {{{16, 11}, 5, 10}};
+            const int r = game.level.dayRadius;
+            const int side = 2 * r + 1;
+            for (Point position : {Point{1,1}, {21,1}, {1,21}, {21,21}, {11,11}}) {
+                game.player.pos = position;
+                for (int turn : {0, 11, 12, 23, 24}) {
+                    game.turn = turn;
+                    auto view = game.view();
+                    auto board = view.at("board");
+                    assert(view.at("gridSize") == std::to_string(side));
+                    const int sight = game.day() ? r : game.level.nightRadius;
+                    if (position.x == 11) {
+                        assert(board.find('\n') == size_t(2 * sight + 1));
+                        assert((board.find('@') != std::string::npos) == (sight >= 5));
+                    } else {
+                        // Keep the edge in view. Don't pad the map to force P to the centre.
+                        const int width = sight + 2;
+                        const int row = position.y == 1 ? 1 : sight;
+                        const int col = position.x == 1 ? 1 : sight;
+                        assert(board.find('P') == size_t(row * (width + 1) + col));
+                    }
+                    if (turn == 11) assert(view.at("change") == "Dusk in 1 move");
+                    if (turn == 12) assert(view.at("change") == "Dawn in 12 moves");
+                    if (turn == 23) assert(view.at("change") == "Dawn in 1 move");
+                    if (turn == 24) assert(view.at("change") == "Dusk in 12 moves");
+                }
+            }
+        }
+    }
+
     static void generation() {
         for (char level : {'e','n','h'}) for (unsigned seed = 1; seed <= 100; ++seed) {
             Game game(seed);
@@ -127,6 +162,7 @@ int main() {
     GameTest::finalObject();
     GameTest::endings();
     GameTest::decisions();
+    GameTest::camera();
     GameTest::generation();
     std::cout << "Game checks passed\n";
 }

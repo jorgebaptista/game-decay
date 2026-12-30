@@ -108,8 +108,12 @@ View Game::view() const {
     const bool daylight = day();
     const int left = int(world.goblins.size());
     v["mode"] = level.name;
-    v["time"] = string(daylight ? "Day " : "Night ") + to_string(1 + turn / 24)
-        + "  /  Hour " + to_string(1 + turn % 12);
+    const int moves = 12 - turn % 12;
+    v["period"] = daylight ? "day" : "night";
+    v["time"] = string(daylight ? "Day " : "Night ") + to_string(1 + turn / 24);
+    v["hour"] = to_string(1 + turn % 12);
+    v["change"] = string(daylight ? "Dusk in " : "Dawn in ") + to_string(moves)
+        + (moves == 1 ? " move" : " moves");
     v["turn"] = to_string(turn);
     v["remaining"] = to_string(left);
     v["kills"] = to_string(total - left) + "/" + to_string(total);
@@ -120,9 +124,10 @@ View Game::view() const {
     v["message"] = message;
     if (phase == Phase::Map) {
         scene("map", world.tracks(player.pos), "", "n:North|w:West|s:South|e:East");
+        v["gridSize"] = to_string(level.dayRadius * 2 + 1);
         v["board"] = world.draw(player.pos, daylight ? level.dayRadius : level.nightRadius);
-        v["detail"] = daylight ? "Daylight. Goblins move less often."
-                               : "Nightfall. Sight shrinks. Goblins move more often.";
+        v["detail"] = daylight ? "Full sight. Goblins move less often."
+                               : "Short sight. Goblins move more often.";
     } else if (phase == Phase::Battle || phase == Phase::Luck) {
         const auto& enemy = world.goblins[target];
         scene("battle", "Goblin  /  Round " + to_string(round), goblin,

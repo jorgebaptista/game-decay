@@ -5,11 +5,12 @@ const arrow = {ArrowUp:'n', ArrowDown:'s', ArrowLeft:'w', ArrowRight:'e'};
 const compass = {n:'↑', s:'↓', w:'←', e:'→'};
 const symbols = {'P':'hero', '@':'enemy', '?':'chest', '#':'wall'};
 
-function board(text) {
+function board(text, gridSize) {
   const map = el('board');
   if (!text) return;
   const rows = text.split('\n');
-  map.style.setProperty('--size', Math.max(10, rows.length, rows[0].length));
+  // Keep the scale fixed even as the visible area clips against a wall or night falls.
+  map.style.setProperty('--size', gridSize);
   map.replaceChildren();
   for (const row of rows) {
     const line = document.createElement('div');
@@ -50,15 +51,17 @@ function actions(next) {
 
 function display(next) {
   root.dataset.scene = next.scene;
-  root.dataset.night = String(next.time?.startsWith('Night') || false);
+  root.dataset.period = next.period || '';
   for (const name of ['heading','message','detail','skill','stamina','luck','gear','art'])
     el(name).textContent = next[name] || '';
-  el('clock').textContent = next.time || '';
+  el('time').textContent = next.time || '';
+  el('hour').textContent = next.hour ? 'Hour ' + next.hour : '';
+  el('change').textContent = next.change || '';
   el('count').textContent = next.time ? next.mode + ' · ' + next.remaining +
       (next.remaining === '1' ? ' goblin left' : ' goblins left') : '';
   el('hint').textContent = next.board ? 'Arrow keys or N S E W to move' :
       next.scene === 'title' ? 'Enter to start on Normal' : '';
-  board(next.board);
+  board(next.board, next.gridSize);
   actions(next);
   frame = next;
 }
@@ -78,7 +81,7 @@ document.addEventListener('keydown', event => {
   if (key === 'escape') key = '\x1b';
   if (key === 'enter' || key === ' ') {
     if (!event.repeat && event.target instanceof HTMLButtonElement &&
-        event.target.matches(':focus-visible')) return;
+        event.target.offsetHeight && event.target.matches(':focus-visible')) return;
     key = ' ';
   }
   if (key.length !== 1) return;

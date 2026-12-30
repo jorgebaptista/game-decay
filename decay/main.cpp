@@ -65,7 +65,12 @@ public:
     void render(View& v) const {
         if (interactive) std::cout << "\033[2J\033[H";
         if (!v["time"].empty()) {
-            std::cout << v["time"] << "    " << v["mode"] << "    Goblins left " << v["remaining"]
+            const bool night = v["period"] == "night";
+            if (interactive) std::cout << (night ? "\033[96m" : "\033[93m");
+            std::cout << (night ? "( ) " : "[*] ") << v["time"] << " / Hour " << v["hour"]
+                      << " / " << v["change"];
+            if (interactive) std::cout << "\033[0m";
+            std::cout << "    " << v["mode"] << "    Goblins left " << v["remaining"]
                       << "\nSkill " << v["skill"] << "    Stamina " << v["stamina"]
                       << "    Luck " << v["luck"] << "    " << v["gear"] << '\n';
         }

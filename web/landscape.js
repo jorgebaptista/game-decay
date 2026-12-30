@@ -146,4 +146,84 @@
       logo.fillRect(10+i*52+x*5,2+y*4+offset,5,4);
     }
   }));
+
+  // Typeset the same scene on a terminal grid. Sample colour across each cell,
+  // but use the brightest point for tiny stars, lit windows and the sword.
+  function typeset(source, columns, rows, wordmark) {
+    const {width, height} = source.canvas;
+    const rgb = source.getImageData(0, 0, width, height).data;
+    const canvas = document.createElement('canvas');
+    const cw = 12, ch = Math.round(cw * columns * height / (rows * width));
+    canvas.width = columns * cw;
+    canvas.height = rows * ch;
+    const pen = canvas.getContext('2d');
+    pen.font = 'bold ' + Math.round(cw * 1.64) + 'px Consolas, monospace';
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    const shading = '  .,:;~-+<xouzX#%@@';
+    for (let row = 0; row < rows; ++row) {
+      for (let col = 0; col < columns; ++col) {
+        const x0 = Math.floor(col * width / columns), x1 = Math.floor((col+1) * width / columns);
+        const y0 = Math.floor(row * height / rows), y1 = Math.floor((row+1) * height / rows);
+        let r=0, g=0, b=0, peak=0, brightest=0, dx=0, dy=0;
+        const n = (x1-x0)*(y1-y0);
+        for (let y=y0; y<y1; ++y) for (let x=x0; x<x1; ++x) {
+          const i = (y*width+x)*4;
+          if (!rgb[i+3]) continue;
+          r+=rgb[i]; g+=rgb[i+1]; b+=rgb[i+2];
+          const luma = (rgb[i]*3 + rgb[i+1]*5 + rgb[i+2]*2)/10;
+          if (luma > peak) { peak=luma; brightest=i; }
+          dx += luma*(x-(x0+x1-1)/2);
+          dy += luma*(y-(y0+y1-1)/2);
+        }
+        r/=n; g/=n; b/=n;
+        const light = (3*r+5*g+2*b)/10;
+        const x = col*cw, y = row*ch;
+        let glyph;
+        if (wordmark) {
+          if (light < 65) continue;
+          glyph = light > 160 ? '#' : light > 100 ? '+' : ':';
+        } else if (peak > 148 && peak > light*2) {
+          glyph = peak > 200 ? '+' : '.';
+          r=rgb[brightest]; g=rgb[brightest+1]; b=rgb[brightest+2];
+        } else if (peak < 22) continue;
+        else if (r > g * 2.4 && g < 80) glyph = '#';
+        else if (Math.abs(dx) + Math.abs(dy) > n*35) {
+          glyph = Math.abs(dx)>Math.abs(dy)*1.6 ? '|' : Math.abs(dy)>Math.abs(dx)*3 ? '-' :
+            dx*dy>0 ? '/' : '\\';
+        } else {
+          const tone = Math.max(0, (light-15)/210);
+          glyph = shading[Math.min(shading.length-1, Math.round(18*Math.pow(tone,.7) + random()-.5))];
+        }
+        if (wordmark || light > 26) {
+          pen.fillStyle = 'rgba('+r+','+g+','+b+','+(wordmark ? .66 : .42)+')';
+          pen.fillRect(x,y,cw,ch);
+        }
+        const boost = wordmark ? 1.25 : light < 70 ? 1.75 : 1.3;
+        pen.fillStyle = 'rgb('+[r,g,b].map(v=>Math.min(255,v*boost)).join(',')+')';
+        pen.fillText(glyph,x+cw/2,y+ch*.54,cw);
+      }
+    }
+    return canvas;
+  }
+
+  const toggle = document.querySelector('#art-mode');
+  const layers = [ctx, logo].map((source, i) => {
+    const pixel = source.canvas;
+    const ascii = i ? typeset(source,134,14,true) : typeset(source,240,64,false);
+    ascii.id = pixel.id;
+    ascii.setAttribute('aria-label', pixel.getAttribute('aria-label'));
+    return {pixel, ascii};
+  });
+  function showArt(useAscii) {
+    for (const {pixel,ascii} of layers) {
+      if (useAscii) pixel.replaceWith(ascii);
+      else ascii.replaceWith(pixel);
+    }
+    document.querySelector('#vista').classList.toggle('ascii', useAscii);
+    toggle.textContent = useAscii ? 'Art: ASCII' : 'Art: Pixel';
+    toggle.setAttribute('aria-pressed',String(useAscii));
+  }
+  toggle.onclick = () => showArt(toggle.getAttribute('aria-pressed') !== 'true');
+  showArt(true);
 })();

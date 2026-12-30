@@ -48,6 +48,11 @@ def run(browser, width, height, touch):
             page.keyboard.press("Space" if key == " " else key)
 
     bounds()
+    toggle = frame.locator("#art-mode")
+    for kind in ["Pixel", "ASCII"]:
+        toggle.tap() if touch else toggle.click()
+        assert toggle.inner_text() == "Art: " + kind
+        assert frame.locator("#land").count() == 1
     if touch:
         frame.locator("#guide").tap()
     else:
@@ -64,9 +69,21 @@ def run(browser, width, height, touch):
         page.keyboard.press("r")
     assert state() == "confirm"
     send("n")
+    scale = frame.locator("#board .hero").bounding_box()["width"]
+    periods = set()
     for key in WIN:
         send(key)
         bounds()
+        if state() == "map":
+            tile = frame.locator("#board .hero").bounding_box()
+            assert abs(tile["width"] - scale) < 0.1
+            period = frame.locator("#game").get_attribute("data-period")
+            periods.add(period)
+            assert frame.locator("#clock .sun").is_visible() == (period == "day")
+            assert frame.locator("#clock .moon").is_visible() == (period == "night")
+            assert frame.locator("#change").inner_text().startswith(
+                "Dusk in" if period == "day" else "Dawn in")
+    assert periods == {"day", "night"}
     assert state() == "won", frame.locator("#status").inner_text()
     send("r")
     send("h")

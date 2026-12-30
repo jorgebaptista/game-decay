@@ -12,23 +12,31 @@ strong { color:var(--gold); letter-spacing:.18em; font-size:19px }
 nav { margin-left:auto; gap:4px }
 nav button { padding:6px 10px; font-size:14px; color:#d5d9de; background:none; border:none; box-shadow:none; white-space:nowrap }
 svg { vertical-align:middle }
-#clock { color:var(--gold); white-space:nowrap }
-[data-night=true] #clock { color:#b5caff }
+[data-period=day] { --light:#ffd182; --ground:#30251e; --stone:#edd4a3; --dust:#c59e74; --rim:#96693c; --shade:#1f1b1b }
+[data-period=night] { --light:#adcaff; --ground:#132342; --stone:#b9cdfa; --dust:#8ca8dc; --rim:#587ac0; --shade:#101831 }
+[data-period=day], [data-period=night] { background:linear-gradient(180deg,var(--shade),var(--ink) 70%); --line:var(--rim) }
+#clock { display:flex; align-items:center; gap:10px; white-space:nowrap; color:var(--light) }
+#clock svg { flex:none; filter:drop-shadow(0 0 7px var(--rim)) }
+[data-period=""] #clock,[data-period=day] .moon,[data-period=night] .sun { display:none }
+#time { color:inherit; font-size:18px; text-transform:uppercase; letter-spacing:.06em }
+#hour { font-size:14px; color:var(--text) }
+#change { padding-left:14px; color:var(--light); font-size:14px }
+#game[data-period] #count, #game[data-period] #art { color:var(--light) }
 #stats { justify-content:space-between; color:var(--muted); padding:14px 0; gap:8px; border-bottom:1px solid var(--line) }
 b { color:var(--text) }
 #stamina { color:#a0e3c2 }
 #gear { color:var(--gold) }
 article { flex:1; display:flex; align-items:center; justify-content:space-evenly; gap:24px; padding:18px 0 }
 #stage { width:52%; display:grid; justify-items:center; gap:14px }
-#board { margin:0; width:min(100%,55svh); aspect-ratio:1; container-type:inline-size; align-content:center; color:#8c9aaa; background:#0b1420; outline:1px solid #344256; outline-offset:6px }
-#board div { display:flex; justify-content:center; height:calc(100cqw/var(--size)) }
+#board { margin:0; width:min(100%,55svh); aspect-ratio:1; container-type:inline-size; align-content:center; color:var(--dust); background:radial-gradient(var(--shade),var(--ink)); outline:1px solid var(--rim); outline-offset:6px }
+#board div { display:flex; background:var(--ground); width:fit-content; margin:auto; height:calc(100cqw/var(--size)) }
 #board span { display:grid; place-items:center; width:calc(100cqw/var(--size)); font:bold min(26px,calc(85cqw/var(--size)))/1 Consolas,monospace }
 [data-scene=map] #status { min-height:162px }
 #board .hero, #legend i { color:#9ffbd2 }
 #board .hero { background:#20493e; outline:1px solid #61be99 }
 #board .enemy,#legend span:nth-child(2) i { color:#ff8974 }
 #board .chest,#legend span:nth-child(3) i { color:var(--gold) }
-#board .wall,#legend span:nth-child(4) i { color:#b1bbcf }
+#board .wall,#legend span:nth-child(4) i { color:var(--stone) }
 #legend { gap:16px; font-size:14px; color:var(--muted) }
 #legend i { font-style:normal; font-weight:bold }
 #art { color:var(--gold); font:bold clamp(18px,2.4vw,23px)/1.2 monospace; margin:0; white-space:pre }
@@ -48,6 +56,13 @@ footer { text-align:center; min-height:36px }
 :is([data-scene=title],[data-scene=quit],[data-scene=help],[data-scene=confirm]) header { position:absolute; inset:0 12px auto; border:0 }
 :is([data-scene=title],[data-scene=quit]) #vista { display:block; position:relative; width:100% }
 canvas { display:block; image-rendering:pixelated }
+#art-mode { display:none; font-size:14px; color:#d5d9de; background:none; box-shadow:none; border:none; padding:6px 10px }
+[data-scene=title] #art-mode { display:block }
+#art-mode:hover { color:var(--gold) }
+#vista.ascii canvas { image-rendering:auto }
+#vista.ascii #logo { filter:drop-shadow(0 3px 1px #080f1c) drop-shadow(0 0 9px #080f1c) }
+#vista.ascii #land { mask-image:linear-gradient(to bottom,#0008,#000 34%) }
+@media (max-width:680px) { #art-mode { font-size:12px; padding:4px 6px } }
 #land { width:100% }
 #logo { position:absolute; width:41%; top:17%; left:29.5%; filter:drop-shadow(0 3px 0 #090f18) }
 :is([data-scene=title],[data-scene=quit],[data-scene=help],[data-scene=confirm]) #panel { width:100%; text-align:center }
@@ -67,6 +82,18 @@ canvas { display:block; image-rendering:pixelated }
 [data-scene=map] #actions { display:grid; grid-template-columns:repeat(3,60px); grid-template-areas:". n ." "w s e"; gap:6px }
 [data-scene=map] button[data-key] { padding:0; font-size:24px; height:50px }
 [data-key=n] { grid-area:n } [data-key=w] { grid-area:w } [data-key=s] { grid-area:s } [data-key=e] { grid-area:e }
+@media (max-width:800px) {
+  #change { display:block; padding:0; font-size:12px }
+  #clock { gap:6px; line-height:1.3 }
+  #time { font-size:15px }
+  #hour { font-size:12px }
+}
+@media (max-width:380px) {
+  #clock svg { width:19px }
+  #hour { display:none }
+  #time { font-size:13px }
+  #change { font-size:11px }
+}
 @media (max-width:680px) {
   body { font-size:14px }
   main { min-height:min(100svh,780px); padding:0 12px }
