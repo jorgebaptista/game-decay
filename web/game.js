@@ -92,12 +92,12 @@ function actions(next) {
 function display(next) {
   root.dataset.scene = next.scene;
   root.dataset.period = next.period || '';
-  for (const name of ['heading','message','detail','skill','stamina','luck','gear','art'])
+  for (const name of ['heading','rolls','message','risk','detail','skill','stamina','luck','gear','art'])
     el(name).textContent = next[name] || '';
   el('time').textContent = next.time || '';
   el('hour').textContent = next.hour ? 'Hour ' + next.hour : '';
   el('change').textContent = next.change || '';
-  el('count').textContent = next.time ? next.mode + ' · ' + next.remaining +
+  el('count').textContent = next.time ? next.mode + '  /  ' + next.remaining +
       (next.remaining === '1' ? ' goblin left' : ' goblins left') : '';
   el('hint').textContent = next.board ? 'Arrow keys or N S E W to move' :
       next.scene === 'title' ? 'Enter to start on Normal' : '';

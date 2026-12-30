@@ -108,6 +108,7 @@ void Game::battle(int enemy) {
     target = enemy;
     phase = Phase::Battle;
     round = 1;
+    rolls.clear();
     if (!message.empty()) message += " ";
     message += "A goblin blocks your path.";
 }
@@ -116,7 +117,8 @@ void Game::roll() {
     auto& enemy = world.goblins[target];
     const int heroRoll = dice.pair() + player.skill;
     const int foeRoll = dice.pair() + enemy.skill;
-    message = "You " + to_string(heroRoll) + " vs goblin " + to_string(foeRoll) + ". ";
+    rolls = "You " + to_string(heroRoll) + "  vs  Goblin " + to_string(foeRoll);
+    message.clear();
     if (heroRoll == foeRoll) {
         message += "Draw. Neither takes damage.";
         ++round;
@@ -124,12 +126,17 @@ void Game::roll() {
     }
     dealt = heroRoll > foeRoll;
     if (player.luck && (!dealt || enemy.stamina > 2)) {
-        message += dealt ? "Deal 2 damage. Luck raises it to 4 or drops it to 1."
-                         : "Take 2 damage. Luck cuts it to 1 or raises it to 3.";
+        message = dealt ? "You hit for 2 damage." : "You take 2 damage.";
         phase = Phase::Luck;
     } else {
         luck(false);
     }
+}
+
+int Game::luckyDamage(bool success) const {
+    if (phase == Phase::Trap) return success ? 2 : 5;
+    if (dealt) return success ? 4 : 1;
+    return success ? 1 : 3;
 }
 
 void Game::luck(bool spend) {
@@ -140,9 +147,7 @@ void Game::luck(bool spend) {
         const bool lucky = check <= player.luck;
         --player.luck;
         message = "Luck roll " + to_string(check) + (lucky ? " passed. " : " failed. ");
-        if (trap) damage = lucky ? 2 : 5;
-        else if (dealt) damage = lucky ? 4 : 1;
-        else damage = lucky ? 1 : 3;
+        damage = luckyDamage(lucky);
     } else if (trap) message = "Snared. ";
     else if (phase == Phase::Luck) message = "";
     if (trap || !dealt) {

@@ -25,7 +25,8 @@ private:
     Overlay overlay = Overlay::None;
     int turn = 0, target = -1, found = -1, round = 0, total = 0;
     bool dealt = false;
-    std::string message;
+    std::string message, rolls;
+    int luckyDamage(bool success) const;
     bool day() const { return turn % 24 < 12; }
     void start(int difficulty);
     void move(Point step);

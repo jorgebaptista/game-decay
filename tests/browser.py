@@ -60,6 +60,7 @@ def run(browser, width, height, touch):
     send("e")
     assert state() == "map"
     bounds()
+    assert frame.locator("nav").evaluate("nav => nav.getBoundingClientRect().right <= innerWidth")
     if touch:
         frame.locator("#restart").tap()
     else:
@@ -68,9 +69,17 @@ def run(browser, width, height, touch):
     send("n")
     scale = frame.locator("#board .hero").bounding_box()["width"]
     periods = set()
+    saw_luck = False
     for key in WIN:
         send(key)
         bounds()
+        if state() == "battle" and frame.locator('[data-key="y"]').count():
+            assert "vs" in frame.locator("#rolls").inner_text()
+            assert "2 damage" in frame.locator("#message").inner_text()
+            assert "Spend 1 luck" in frame.locator("#risk").inner_text()
+            saw_luck = True
+        else:
+            assert not frame.locator("#risk").is_visible()
         if state() == "map":
             tile = frame.locator("#board .hero").bounding_box()
             assert abs(tile["width"] - scale) < 0.1
@@ -93,7 +102,7 @@ def run(browser, width, height, touch):
             assert frame.locator("#lamp").is_visible() == (period == "night")
             assert frame.locator("#change").inner_text().startswith(
                 "Dusk in" if period == "day" else "Dawn in")
-    assert periods == {"day", "night"}
+    assert saw_luck and periods == {"day", "night"}
     assert state() == "won", frame.locator("#status").inner_text()
     send("r")
     send("h")

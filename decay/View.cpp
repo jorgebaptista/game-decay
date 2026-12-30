@@ -130,9 +130,17 @@ View Game::view() const {
                                : "Short sight. Goblins move more often.";
     } else if (phase == Phase::Battle || phase == Phase::Luck) {
         const auto& enemy = world.goblins[target];
-        scene("battle", "Goblin  /  Round " + to_string(round), goblin,
+        scene("battle", "Goblin  -  Round " + to_string(round), goblin,
               phase == Phase::Battle ? " :Roll dice" : "y:Test luck|n:Accept");
-        v["detail"] = "Goblin skill " + to_string(enemy.skill) + "  /  Stamina " + to_string(enemy.stamina);
+        v["detail"] = "Goblin skill " + to_string(enemy.skill) + "  |  Stamina " + to_string(enemy.stamina);
+        if (phase == Phase::Luck) {
+            v["rolls"] = rolls;
+            v["risk"] = "Spend 1 luck to " + string(dealt ? "deal " : "take ")
+                + to_string(luckyDamage(true)) + " damage on success or "
+                + to_string(luckyDamage(false)) + " on failure.";
+        } else if (!rolls.empty()) {
+            v["rolls"] = "Last roll: " + rolls;
+        }
     } else if (phase == Phase::Chest) {
         scene("chest", gear[found].name, chest, "y:Equip|n:Leave");
         v["message"] = player.gear < 0 ? "Equip this item? Anything left behind is lost."

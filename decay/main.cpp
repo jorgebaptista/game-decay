@@ -82,7 +82,7 @@ public:
             std::cout << "\nP Hero   @ Goblin   ? Mystery   # Wall\n";
         } else if (!v["art"].empty()) std::cout << v["art"] << '\n';
         if (v["scene"] != "title") std::cout << v["heading"] << '\n';
-        for (auto line : {"message", "detail"})
+        for (auto line : {"rolls", "message", "risk", "detail"})
             if (!v[line].empty()) std::cout << v[line] << '\n';
         std::istringstream actions(v["actions"]);
         std::string action;

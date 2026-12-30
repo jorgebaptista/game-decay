@@ -94,8 +94,20 @@ struct GameTest {
         game.key('e');
         game.key(' ');
         assert(game.phase == Phase::Luck);
+        assert(game.view().at("rolls").find("vs  Goblin") != std::string::npos);
+        assert(game.view().at("risk") == "Spend 1 luck to deal 4 damage on success or 1 on failure.");
         game.key('y');
         assert(game.phase == Phase::Won && hero.luck == 11);
+
+        game = room();
+        game.world.goblins = {{{2,1}, 30, 10}};
+        game.key('e');
+        assert(!game.view().count("rolls"));
+        game.key(' ');
+        assert(game.view().at("risk") == "Spend 1 luck to take 1 damage on success or 3 on failure.");
+        game.key('n');
+        assert(!game.view().count("risk"));
+        assert(game.view().at("rolls").find("Last roll") == 0);
     }
 
     static void camera() {
