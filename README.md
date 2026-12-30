@@ -1,33 +1,43 @@
 # Decay
 
-### Description
+A turn-based ASCII adventure by Jorge Baptista. You made an oath to rid a village of goblins. Follow their tracks, risk a roll of the dice and bring the villagers home. Every step costs an hour. At night, you see less and goblins move more often.
 
-Decay is a simple ASCII console rpg game made in pure C++.
+![A game of Decay in the browser](preview.png)
 
-The game and algorithms implemented were created from scratch.
+## Play
 
-Although simple the game offers navigation around a 2D map, items, traps, enemies, stats, day and night system and 3 difficulties to choose.
+Open the browser build's `index.html`, or extract the Windows ZIP and run `Decay.exe` on 64-bit Windows 10 or 11. Both versions work offline. The browser build also has touch controls. Each run starts fresh.
 
-This was a prototype (not complete) for university coursework, and I currently have no intention of further developing it.
+| Action | Key |
+| --- | --- |
+| Easy, Normal, Hard | E, N, H |
+| North, south, east, west | Arrow keys in Windows and browser, or N, S, E, W |
+| Roll dice or continue | Enter or Space |
+| Accept or decline | Y or N |
+| Guide, restart, quit | ?, R, Q |
 
-### Installation
+You are `P`. Defeat every `@` to win. A `?` hides equipment or a trap. Walking into a wall (`#`) costs two stamina. You can carry one item. Anything you leave behind is lost.
 
-The game requires no installation, you can download the release file [here](https://github.com/jorgebaptista/game-decay/releases/download/v0.2.0/decay-0.2.0-alpha.zip) and play by opening decay.exe file.
+In combat, each side adds two dice to its skill. The higher score deals two damage. Ties do nothing. Spend one luck point to try to improve the outcome. A roll at or below your luck before spending succeeds. A miss makes the outcome worse. Winning a fight restores some stamina. At zero stamina, your run ends.
 
-### Preview
+## Build and test
 
-![Preview of the game](preview.png)
+The console and web versions share a C++17 game. Run these commands from the repository root with Python 3.10+ and a recent GCC (`g++`). Windows packaging uses MSYS2 UCRT64 with static GCC runtimes.
 
-### Implementation
+```sh
+python build.py test
+python build.py native
+python build.py web --docker
+```
 
-- The game uses a matrix system to build and navigate a 2D map.
-- Class Hierarchy and polymorphism is used so that any shared functionality between classes can derive from the parent.
-- Lists, vectors, and arrays are used to save data and objects (enemies, items, traps, etc.).
-- Pointers are for referencing objects and to optimize performance.
-- The code implementation follows the OOP principles.
-- Player movement is a switch case based on player prompted direction, enemy movement is completely random.
-- Random functions are used to make the experience different every new game and incentivize replayability.
+The last command uses Docker and the pinned Emscripten SDK. With Emscripten 4.0.10 already active, use `python build.py web` instead. For Visual Studio 2022 or 2026 with Desktop development with C++, open `decay.sln` and choose Release x64.
 
-### License
+- `build/Decay-windows.zip` contains the Windows executable and license. Never distribute a Debug build.
+- `build/Decay-web.zip` contains a self-contained `index.html` at the archive root and the license. On itch.io choose **HTML**, mark this ZIP playable in the browser and set the embed to 900 × 640. Enable mobile support. Attach the other ZIP as a Windows download.
+- To replay a win and a loss in a sandboxed iframe with Chrome installed, run `uv run --with playwright python tests/browser.py` after building the web ZIP.
 
-You are free to use this code anyway you want.
+## Origins
+
+Decay started as a C++ university project in 2021. The [original prototype](https://github.com/jorgebaptista/game-decay/tree/b891ccab967aae5c3eed17cca34935ce32fc32f8) preserves the coursework-era class design. This edition uses one turn-based game loop with separate console and browser interfaces. The ASCII drawings and pixel landscape are drawn by the game. Codex assisted with the new implementation, artwork and text.
+
+[MIT license](LICENSE)

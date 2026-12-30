@@ -1,152 +1,86 @@
 #include "World.h"
+#include "Equipment.h"
+#include <algorithm>
+#include <cstdlib>
 
-World::World(int rows, int cols, int dayVisionRadius, int nightVisionRadius)
-{
-	// get properties passed
-	m_gridRowSize = rows;
-	m_gridColSize = cols;
-	m_dayVisionRadius = dayVisionRadius;
-	m_nightVisionRadius = nightVisionRadius;
-
-	// create the tiles of the map
-	// for each row
-	for (int i = 0; i < m_gridRowSize; i++)
-	{
-		// push back a new vector of tile
-		gameMap.push_back(std::vector<Tile*>());
-		// for each cow (each vector of tiles)
-		for (int j = 0; j < m_gridColSize; j++)
-		{
-			Tile::content tileContent; // store tile content
-
-			// if the tile is at the bottom, top right most or left most, turn into a wall
-			if (i == 0 || i == m_gridRowSize - 1 || j == 0 || j == m_gridColSize - 1)
-			{
-				tileContent = Tile::content::WALL; // set to wall
-			}
-			else if (((rand() % 100) + 1) >= 95) // 5% chance to turn into a wall
-			{
-				tileContent = Tile::content::WALL;
-			}
-			else
-			{
-				tileContent = Tile::content::EMPTY; // set to empty
-			}
-
-			Tile* tile = new Tile(tileContent); // create tile with predefined content
-			gameMap[i].push_back(tile); // push tile into the tile vector
-		}
-	}
+char World::at(Point p) const {
+    if (p.y < 0 || p.y >= int(tiles.size()) || p.x < 0 || p.x >= int(tiles[p.y].size()))
+        return '#';
+    return tiles[p.y][p.x];
 }
 
-void World::DrawWorld(Player* pPlayer, bool isDay)
-{
-	int visionRadius = isDay ? m_dayVisionRadius : m_nightVisionRadius; // if its daytime set vision radius to...
+void World::generate(const Level& level, Dice& dice) {
+    const int height = dice.between(level.minRows, level.maxRows);
+    const int width = dice.between(level.minCols, level.maxCols);
+    tiles.assign(height, std::string(width, '#'));
+    goblins.clear();
 
-	// set minimum vision to player current row - vision radius
-	int iMin = pPlayer->getY() - visionRadius;
-	if (iMin < 0) iMin = 0; // don't let iMin be negative
-	// set maximum vision to player current row + vision radius
-	int iMax = pPlayer->getY() + visionRadius;
-	if (iMax > m_gridRowSize) iMax = m_gridRowSize;
-	// set minimum vision to player current col - vision radius
-	int jMin = pPlayer->getX() - visionRadius;
-	if (jMin < 0) jMin = 0;
-	// set maximum vision to player current col + vision radius
-	int jMax = pPlayer->getX() + visionRadius;
-	if (jMax > m_gridColSize) jMax = m_gridColSize;
+    // Every open tile has a path north or west back to the starting corner.
+    // Leave the top and left lanes clear, and at least every second row open.
+    std::vector<Point> free;
+    for (int y = 1; y < height - 1; ++y) {
+        for (int x = 1; x < width - 1; ++x) {
+            if (x > 1 && y % 2 == 0 && dice.between(1, 100) <= 12) continue;
+            tiles[y][x] = '.';
+            if (x != 1 || y != 1) free.push_back({x,y});
+        }
+    }
 
-	// for each row tile the player can see
-	for (int i = iMin; i < iMax; i++)
-	{
-		std::cout << "\n"; // create a new line
-
-		std::string row; // create a string to store the whole row and then print it later
-
-		// to make camera center on player always
-		if (!isDay) // if it's night
-		{
-			for (int diff = visionRadius; diff < m_dayVisionRadius; diff++) // for each number that vision radius is less than day vision radius
-			{
-				row += "   "; // add 3 empty spaces 1 for each tile and 2 because each tile has 2 characters
-			}
-		}
-		if (pPlayer->getX() <= visionRadius) // if player current col is less than day radius
-		{
-			for (int diff = pPlayer->getX(); diff <= visionRadius - 1; diff++) // for each col
-			{
-				row += "   "; // add 3 empty spaces.
-			}
-		}
-		// for each col tile player can see
-		for (int j = jMin; j < jMax; j++)
-		{
-			row += gameMap[i][j]->DrawTile(); // draw the tile
-			row += "  "; // add 2 empty spaces between tiles to make map more readable
-		}
-
-		std::cout << row; // print whole row
-	}
-
-	// to make the camera center on player always
-	if (!isDay) // if it's night
-	{
-		for (int diff = visionRadius; diff < m_dayVisionRadius; diff++) // for each number that vision radius is less than day vision radius
-		{
-			std::cout << "\n"; // add a new line
-		}
-	}
-	if (pPlayer->getY() >= m_gridRowSize - visionRadius) // if player current row position is more than total rows - day vision radius
-	{
-		// for each row
-		for (int diff = pPlayer->getY(); diff >= m_gridRowSize - visionRadius + 1; diff--)
-		{
-			std::cout << "\n"; // write a new line
-		}
-	}
-
-	std::cout << "\n"; // print new line
+    auto place = [&]() {
+        auto i = dice.between(0, int(free.size()) - 1);
+        Point p = free[i];
+        free[i] = free.back();
+        free.pop_back();
+        return p;
+    };
+    for (int n = dice.between(level.minEnemies, level.maxEnemies); n > 0; --n)
+        goblins.push_back({place(), dice.d6() + 3, dice.pair() + 12});
+    for (int i = 0; i < int(gear.size()) + level.traps; ++i) {
+        auto p = place();
+        tiles[p.y][p.x] = i < int(gear.size()) ? char('0' + i) : 'T';
+    }
 }
 
-Tile* World::getTile(int col, int row)
-{
-	return gameMap[row][col]; // return tile of row, col
+int World::enemyAt(Point p) const {
+    for (int i = 0; i < int(goblins.size()); ++i)
+        if (goblins[i].pos == p) return i;
+    return -1;
 }
 
-void World::setTile(int col, int row, Tile::content content)
-{
-	getTile(row, col)->setContent(content); // get tile at row and col and set its new content
+int World::moveEnemies(Point player, bool day, Dice& dice) {
+    for (auto& enemy : goblins) {
+        if (dice.between(1,10) > (day ? 3 : 9)) continue;
+        Point next = enemy.pos + directions[dice.between(0,1)];
+        if (at(next) == '.' && enemyAt(next) < 0) enemy.pos = next;
+    }
+    return enemyAt(player);
 }
 
-void World::setTile(GameCharacter* gameCharacter)
-{
-	getTile(gameCharacter->getX(), gameCharacter->getY())->setContent(gameCharacter); // get tile at x and y positions of character and pass the character into it
+std::string World::draw(Point player, int radius) const {
+    std::string result;
+    const int bottom = std::min(int(tiles.size()) - 1, player.y + radius);
+    const int right = std::min(int(tiles[0].size()) - 1, player.x + radius);
+    for (int y = std::max(0, player.y - radius); y <= bottom; ++y) {
+        for (int x = std::max(0, player.x - radius); x <= right; ++x) {
+            Point p{x,y};
+            if (p == player) result += 'P';
+            else if (enemyAt(p) >= 0) result += '@';
+            else result += (at(p) == '#' || at(p) == '.') ? at(p) : '?';
+        }
+        if (y != bottom) result += '\n';
+    }
+    return result;
 }
 
-void World::setTile(Interactable* interactable)
-{
-	getTile(interactable->getX(), interactable->getY())->setContent(interactable); // get tile at x and y positions of object and pass the equipment into it
-}
-
-void World::ClearTiles()
-{
-	// for each row
-	for (int i = 0; i < m_gridRowSize; i++)
-	{
-		// for each col
-		for (int j = 0; j < m_gridColSize; j++)
-		{
-			gameMap[i][j]->ClearContent(); // clear content of this tile
-		}
-	}
-}
-
-int World::getColTotal()
-{
-	return m_gridColSize; // get the size in x of current map
-}
-
-int World::getRowTotal()
-{
-	return m_gridRowSize; // get size in y of current map
+std::string World::tracks(Point player) const {
+    if (goblins.empty()) return "";
+    auto distance = [player](const Enemy& g) {
+        return std::abs(g.pos.x - player.x) + std::abs(g.pos.y - player.y);
+    };
+    auto nearest = std::min_element(goblins.begin(), goblins.end(),
+        [&](const Enemy& a, const Enemy& b) { return distance(a) < distance(b); });
+    Point p = nearest->pos;
+    std::string direction = p.y < player.y ? "north" : p.y > player.y ? "south" : "";
+    if (p.x != player.x) direction += p.x < player.x ? "west" : "east";
+    return "Tracks lead " + direction + ".";
 }

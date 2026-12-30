@@ -1,0 +1,95 @@
+"""Replay a real win using the packaged itch.io game in an offline iframe."""
+from pathlib import Path
+from zipfile import ZipFile
+
+from playwright.sync_api import sync_playwright
+
+# Seed 2 on Easy. Spaces roll, n declines luck or moves north.
+WIN = ("ssyeen n n n n n n n eeeee n n n n n n n sness n n n n n n n n "
+       "nneeensenseee n n n n n n n n n snssene n n n n n n n n n n ")
+
+
+def run(browser, width, height, touch):
+    """Cover keyboard and touch, check screen bounds, and reject network requests."""
+    page = browser.new_page(viewport={"width": width, "height": height}, has_touch=touch)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    with ZipFile(Path(__file__).parents[1] / "build/Decay-web.zip") as archive:
+        html = archive.read("index.html").decode()
+    wrapper = ('<iframe sandbox="allow-scripts" src="https://game.test/" '
+               'style="position:fixed;inset:0;border:none;width:100%;height:100%"></iframe>')
+
+    def serve(route):
+        body = {"https://host.test/": wrapper, "https://game.test/": html}.get(route.request.url)
+        if body is None:
+            errors.append(route.request.url)
+            route.abort()
+        else:
+            route.fulfill(content_type="text/html; charset=utf-8", body=body)
+
+    page.route("**/*", serve)
+    page.goto("https://host.test/")
+    frame = page.frames[1]
+    frame.wait_for_selector("#actions button", timeout=5000)
+    frame.evaluate("Module._beginGame(2)")
+    frame.locator("body").evaluate("b => { b.tabIndex=-1; b.focus(); }")
+
+    def state():
+        return frame.locator("#game").get_attribute("data-scene")
+
+    def bounds():
+        size = frame.evaluate("[document.body.scrollWidth, document.body.scrollHeight]")
+        assert size == [width, height], (state(), size, width, height)
+
+    def send(key):
+        if touch:
+            frame.locator(f'#actions [data-key="{key}"]').tap(timeout=2000)
+        else:
+            page.keyboard.press("Space" if key == " " else key)
+
+    bounds()
+    if touch:
+        frame.locator("#guide").tap()
+    else:
+        page.keyboard.press("?")
+    assert state() == "help"
+    bounds()
+    send(" ")
+    send("e")
+    assert state() == "map"
+    bounds()
+    if touch:
+        frame.locator("#restart").tap()
+    else:
+        page.keyboard.press("r")
+    assert state() == "confirm"
+    send("n")
+    for key in WIN:
+        send(key)
+        bounds()
+    assert state() == "won", frame.locator("#status").inner_text()
+    send("r")
+    send("h")
+    for _ in range(15):
+        if state() == "lost":
+            break
+        if state() == "map":
+            send("w" if touch else "ArrowLeft")
+        else:
+            send("n" if frame.locator('[data-key="n"]').count() else " ")
+    assert state() == "lost"
+    send("q")
+    assert state() == "quit"
+    send("r")
+    assert state() == "title"
+    assert not errors, errors
+    page.close()
+    print(f"Passed {width}x{height} {'touch' if touch else 'keyboard'}")
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", args=["--disable-gpu"])
+        for dimensions in [(900,640,False), (390,760,True), (320,568,True)]:
+            run(browser, *dimensions)
+        browser.close()

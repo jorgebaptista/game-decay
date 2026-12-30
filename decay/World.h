@@ -1,35 +1,49 @@
 #pragma once
-#ifndef WORLD_H
-#define WORLD_H
-#include "GameCharacter.h"
-#include "Player.h"
-#include "Tile.h"
-#include <iostream>
+#include <random>
+#include <string>
+#include <vector>
 
-class World
-{
-public:
-	World(int rows = 20, int cols = 30, int dayVisionRadius = 5, int nightVisionRadius = 2); // constructor
-
-	Tile* getTile(int x, int y); // get tile of x and y position
-	void setTile(int x, int y, Tile::content content); // set tile of x and y position directly with new content
-	void setTile (GameCharacter* gameCharacter); // set based on object passed
-	void setTile (Interactable* interactable);
-
-	void ClearTiles(); // clear all tiles of objects before redrawing
-	void DrawWorld(Player* pPlayer, bool isDay); // draw tiles on screen
-
-	int getColTotal(); // get total cols
-	int getRowTotal(); // get total rows
-
-private:
-	// size of the grid (rows and columns)
-	int m_gridRowSize; // row
-	int m_gridColSize; // col
-	int m_dayVisionRadius; // how many tiles can player see at day
-	int m_nightVisionRadius; // how many tiles can player see at night
-	// create a vector of vectors where each cell of the map will be stored
-	std::vector<std::vector<Tile*>> gameMap; // rows of cols
-
+struct Point {
+    int x, y;
+    bool operator==(Point p) const { return x == p.x && y == p.y; }
+    Point operator+(Point p) const { return {x + p.x, y + p.y}; }
 };
-#endif // !WORLD_H
+inline constexpr Point directions[] = {{0,-1}, {0,1}, {1,0}, {-1,0}};
+
+struct Level {
+    const char* name;
+    int minEnemies, maxEnemies, minRows, maxRows, minCols, maxCols;
+    int dayRadius, nightRadius, traps, recovery;
+};
+
+inline constexpr Level levels[] = {
+    {"Easy",   4,  7, 10, 17, 13, 20, 8, 5, 2, 4},
+    {"Normal", 7, 12, 17, 27, 17, 27, 7, 4, 4, 3},
+    {"Hard",  15, 25, 30, 45, 30, 45, 6, 3, 7, 2}
+};
+
+/// Identical seeded rolls for the native and WebAssembly games.
+struct Dice {
+    std::mt19937 engine;
+    int between(int low, int high) { return low + int(engine() % (high - low + 1)); }
+    int d6() { return between(1, 6); }
+    int pair() { return d6() + d6(); }
+};
+
+struct Enemy {
+    Point pos;
+    int skill, stamina;
+};
+
+/// The terrain holds walls and unclaimed objects. Actors move independently.
+struct World {
+    std::vector<std::string> tiles;
+    std::vector<Enemy> goblins;
+
+    void generate(const Level& level, Dice& dice);
+    char at(Point p) const;
+    int enemyAt(Point p) const;
+    int moveEnemies(Point player, bool day, Dice& dice);
+    std::string draw(Point player, int radius) const;
+    std::string tracks(Point player) const;
+};
