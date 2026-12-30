@@ -18,7 +18,7 @@ Open the browser build's `index.html`, or extract the Windows ZIP and run `Decay
 
 You are `P`. Defeat every `@` to win. A `?` hides equipment or a trap. Walking into a wall (`#`) costs two stamina. You can carry one item. Anything you leave behind is lost.
 
-The clock counts moves to dusk or dawn. Each lasts 12 moves. The visible map shrinks at night, but the tiles keep their size. The browser title screen lets you switch between ASCII and pixel artwork.
+Day and night each last 12 moves. The clock counts down to dusk or dawn. The visible map shrinks at night, but the tiles keep their size. In the browser, a small oil lamp casts light around `P`. The glow is cosmetic and stays steady if your device requests reduced motion.
 
 In combat, each side adds two dice to its skill. The higher score deals two damage. Ties do nothing. Spend one luck point to try to improve the outcome. A roll at or below your luck before spending succeeds. A miss makes the outcome worse. Winning a fight restores some stamina. At zero stamina, your run ends.
 
@@ -40,6 +40,6 @@ The last command uses Docker and the pinned Emscripten SDK. With Emscripten 4.0.
 
 ## Origins
 
-Decay started as a C++ university project in 2021. The [original prototype](https://github.com/jorgebaptista/game-decay/tree/b891ccab967aae5c3eed17cca34935ce32fc32f8) preserves the coursework-era class design. This edition uses one turn-based game loop with separate console and browser interfaces. The ASCII drawings and pixel landscape are drawn by the game. Codex assisted with the new implementation, artwork and text.
+Decay started as a C++ university project in 2021. The [original prototype](https://github.com/jorgebaptista/game-decay/tree/b891ccab967aae5c3eed17cca34935ce32fc32f8) preserves the coursework-era class design. This edition uses one turn-based game loop with separate console and browser interfaces. The game draws the title landscape with colored ASCII characters. Codex assisted with the new implementation, artwork and text.
 
 [MIT license](LICENSE)

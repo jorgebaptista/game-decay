@@ -1,4 +1,4 @@
-// Original pixel landscape. Draw at a fixed resolution so the silhouettes stay sharp.
+// Build a small colour field for the ASCII landscape and title lettering.
 (() => {
   const ctx = document.querySelector('#land').getContext('2d');
   let seed = 41;
@@ -207,23 +207,10 @@
     return canvas;
   }
 
-  const toggle = document.querySelector('#art-mode');
-  const layers = [ctx, logo].map((source, i) => {
-    const pixel = source.canvas;
-    const ascii = i ? typeset(source,134,14,true) : typeset(source,240,64,false);
-    ascii.id = pixel.id;
-    ascii.setAttribute('aria-label', pixel.getAttribute('aria-label'));
-    return {pixel, ascii};
-  });
-  function showArt(useAscii) {
-    for (const {pixel,ascii} of layers) {
-      if (useAscii) pixel.replaceWith(ascii);
-      else ascii.replaceWith(pixel);
-    }
-    document.querySelector('#vista').classList.toggle('ascii', useAscii);
-    toggle.textContent = useAscii ? 'Art: ASCII' : 'Art: Pixel';
-    toggle.setAttribute('aria-pressed',String(useAscii));
+  for (const source of [ctx, logo]) {
+    const ascii = source === logo ? typeset(source,134,14,true) : typeset(source,240,64,false);
+    ascii.id = source.canvas.id;
+    ascii.setAttribute('aria-label', source.canvas.getAttribute('aria-label'));
+    source.canvas.replaceWith(ascii);
   }
-  toggle.onclick = () => showArt(toggle.getAttribute('aria-pressed') !== 'true');
-  showArt(true);
 })();

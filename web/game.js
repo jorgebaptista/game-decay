@@ -5,23 +5,54 @@ const arrow = {ArrowUp:'n', ArrowDown:'s', ArrowLeft:'w', ArrowRight:'e'};
 const compass = {n:'↑', s:'↓', w:'←', e:'→'};
 const symbols = {'P':'hero', '@':'enemy', '?':'chest', '#':'wall'};
 
-function board(text, gridSize) {
+// One low-resolution light layer behind the letters. The terrain is already
+// clipped by the game, so the glow can never reveal another square.
+function lamplight(rows) {
+  const scale = 6;
+  const light = document.createElement('canvas');
+  light.width = rows[0].length * scale;
+  light.height = rows.length * scale;
+  light.setAttribute('aria-hidden', 'true');
+  const y = rows.findIndex(row => row.includes('P'));
+  const x = rows[y].indexOf('P');
+  const ctx = light.getContext('2d');
+  const rings = ['#ffc15a99','#f7a43c83','#f7943264','#ec86274d','#db762236',
+                 '#c3652026','#ad501b17','#9e47110b'];
+  for (let j = 0; j < light.height; ++j) {
+    for (let i = 0; i < light.width; ++i) {
+      const dx = (i + .5) / scale - (x + .5);
+      const dy = (j + .5) / scale - (y + .5);
+      const band = Math.floor(Math.hypot(dx, dy) * 2);
+      if (band >= rings.length) continue;
+      ctx.fillStyle = rings[band];
+      ctx.fillRect(i, j, 1, 1);
+    }
+  }
+  return light;
+}
+
+function board(text, gridSize, night) {
   const map = el('board');
+  map.replaceChildren();
   if (!text) return;
   const rows = text.split('\n');
   // Keep the scale fixed even as the visible area clips against a wall or night falls.
   map.style.setProperty('--size', gridSize);
-  map.replaceChildren();
+  const terrain = document.createElement('div');
+  terrain.className = 'terrain';
+  if (night) terrain.append(lamplight(rows));
   for (const row of rows) {
     const line = document.createElement('div');
+    line.className = 'row';
     for (const c of row) {
       const tile = document.createElement('span');
       tile.className = symbols[c] || '';
       tile.textContent = c;
       line.append(tile);
     }
-    map.append(line);
+    terrain.append(line);
   }
+  map.append(terrain);
 }
 
 function press(key) {
@@ -61,7 +92,7 @@ function display(next) {
       (next.remaining === '1' ? ' goblin left' : ' goblins left') : '';
   el('hint').textContent = next.board ? 'Arrow keys or N S E W to move' :
       next.scene === 'title' ? 'Enter to start on Normal' : '';
-  board(next.board, next.gridSize);
+  board(next.board, next.gridSize, next.period === 'night');
   actions(next);
   frame = next;
 }
