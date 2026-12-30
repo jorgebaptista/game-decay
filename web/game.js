@@ -5,6 +5,14 @@ const arrow = {ArrowUp:'n', ArrowDown:'s', ArrowLeft:'w', ArrowRight:'e'};
 const compass = {n:'↑', s:'↓', w:'←', e:'→'};
 const symbols = {'P':'hero', '@':'enemy', '?':'chest', '#':'wall'};
 
+// Each side clips a run of characters to the responsive map frame.
+for (const edge of document.querySelectorAll('.edge')) {
+  const horizontal = edge.matches('.top, .bottom');
+  const marks = document.createElement('i');
+  marks.textContent = horizontal ? '-'.repeat(80) : '|\n'.repeat(48);
+  edge.append(marks);
+}
+
 // One low-resolution light layer behind the letters. The terrain is already
 // clipped by the game, so the glow can never reveal another square.
 function lamplight(rows) {
@@ -33,7 +41,8 @@ function lamplight(rows) {
 
 function board(text, gridSize, night) {
   const map = el('board');
-  map.replaceChildren();
+  const tiles = el('tiles');
+  tiles.replaceChildren();
   if (!text) return;
   const rows = text.split('\n');
   // Keep the scale fixed even as the visible area clips against a wall or night falls.
@@ -52,7 +61,7 @@ function board(text, gridSize, night) {
     }
     terrain.append(line);
   }
-  map.append(terrain);
+  tiles.append(terrain);
 }
 
 function press(key) {

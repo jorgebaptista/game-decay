@@ -8,6 +8,28 @@
 </head>
 <body>
 <main id="game" data-scene="title">
+  <div id="hills" aria-hidden="true">
+    <pre>
+        /\                     .
+   /\  /  \_       .      /\
+__/  \/  .  \   /\    ___/  \_   /\
+    /\  / \  \_/  \__/  /    /\/  \   _
+   /**\        /\      /\  _/   \   \_/ \__
+  /****\  /\  /**\    /  \      /\      .  \__
+ /******\/**\/****\  /    \    /**\   /\    .
+   /||\ /****\ ||   /\     \  /****\ /**\  /\
+.. :||:   ||   ||  /**\ .   ..  ||    ||  /**\_..</pre>
+    <pre>
+                                   .     /\
+                  .            /\    ___/  \
+                         /\   /  \__/  /    \_
+              /\     ___/  \_/    .       /\
+          ___/  \___/        /\     .    /**\
+     /\__/       .   /\     /**\   /\   /****\
+  __/       /\      /**\   /****\ /**\ /******\
+      /\   /**\    /****\    ||  /****\  /||\
+.._  /**\   ||  ..   ||   .  ||    ||  . :||: ..</pre>
+  </div>
   <header>
     <strong>DECAY</strong>
     <div id="clock">
@@ -37,7 +59,13 @@
   </section>
   <article>
     <div id="stage">
-      <div id="board" role="img" aria-label="Village map"></div>
+      <div id="board">
+        <div class="edge top" aria-hidden="true"></div>
+        <div class="edge bottom" aria-hidden="true"></div>
+        <div class="edge left" aria-hidden="true"></div>
+        <div class="edge right" aria-hidden="true"></div>
+        <div id="tiles" role="img" aria-label="Village map"></div>
+      </div>
       <pre id="art" aria-hidden="true"></pre>
       <div id="legend"><span><i>P</i> You</span><span><i>@</i> Goblin</span><span><i>?</i> Mystery</span><span><i>#</i> Wall</span></div>
     </div>
