@@ -32,21 +32,23 @@ struct GameTest {
     }
 
     static void battleLight() {
-        Game game = room();
-        game.world.goblins = {{{2,1}, 5, 18}};
-        game.turn = 10;
-        game.key('e');
-        const auto day = game.view();
-        game = room();
-        game.world.goblins = {{{2,1}, 5, 18}};
-        game.turn = 11;
-        game.key('e');
-        const auto night = game.view();
+        Game beforeDusk = room();
+        beforeDusk.world.goblins = {{{2,1}, 5, 18}};
+        beforeDusk.turn = 10;
+        Game atDusk = beforeDusk;
+        atDusk.turn = 11;
+        beforeDusk.key('e');
+        atDusk.key('e');
+        const auto day = beforeDusk.view();
+        const auto night = atDusk.view();
         assert(day.at("period") == "day" && night.at("period") == "night");
         assert(day.at("art") != night.at("art"));
         assert(day.at("detail") == night.at("detail"));
-        game.key(' ');
-        assert(game.view().at("art") == night.at("art"));
+        beforeDusk.key(' ');
+        atDusk.key(' ');
+        assert(atDusk.view().at("art") == night.at("art"));
+        assert(beforeDusk.view().at("rolls") == atDusk.view().at("rolls"));
+        assert(beforeDusk.view().at("message") == atDusk.view().at("message"));
     }
 
     static void endings() {

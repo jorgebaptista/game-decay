@@ -69,7 +69,7 @@ article { flex:1; display:flex; align-items:center; justify-content:space-evenly
 #legend { gap:16px; font-size:14px; color:var(--muted) }
 #legend i { font-style:normal; font-weight:bold }
 #art { color:var(--gold); font:bold clamp(18px,2.4vw,23px)/1.2 monospace; margin:0; white-space:pre }
-[data-scene=battle][data-period=night] #art { line-height:1.04 }
+[data-scene=battle] #art { font-size:clamp(16px,2.4vw,23px); line-height:1.04 }
 #art .eye { color:#ffcb78; text-shadow:0 0 3px #ff5b24,0 0 10px #f32d12,0 0 18px #d22309 }
 #panel { width:43% }
 #count,#choose { font-size:15px; font-weight:bold; color:var(--gold) }
@@ -199,8 +199,7 @@ canvas { display:block }
   #hills { bottom:-16px }
   #legend { font-size:13px }
   #detail { font-size:13px }
-  [data-scene=battle] #art { font-size:13px }
-  [data-scene=battle][data-period=night] #art { font-size:12px }
+  [data-scene=battle] #art { font-size:12px }
   [data-scene=battle] #hills { bottom:-28px }
   [data-scene=battle] article { gap:6px; padding:6px 0 }
   #board { width:max(154px,calc(100svh - 406px)) }

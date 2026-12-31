@@ -20,7 +20,7 @@ You are `P`. Defeat every `@` to win. A `?` hides equipment or a trap. Walking i
 
 Day and night each last 12 moves. The clock counts down to dusk or dawn. The visible map shrinks at night, but the tiles keep their size. In the browser, a small oil lamp casts light around `P`. The glow is cosmetic and stays steady if your device requests reduced motion.
 
-Goblins are the only enemy. Each run starts with 4–7 on Easy, 7–12 on Normal or 15–25 on Hard. Each goblin has its own skill and stamina. At night they move more often and get a close-up ASCII portrait in combat. Their stats stay the same.
+Goblins are the only enemy. Each run starts with 4–7 on Easy, 7–12 on Normal or 15–25 on Hard. Each goblin has its own skill and stamina. After dusk they raise their blades and bare their teeth. Their chance to attempt a move rises from 30% to 90% per step. Their combat stats stay the same.
 
 In combat, each side adds two dice to its skill. The higher score deals two damage. Ties do nothing. Spend one luck point to try to improve the outcome. A roll at or below your luck before spending succeeds. A miss makes the outcome worse. Winning a fight restores some stamina. At zero stamina, your run ends.
 

@@ -78,6 +78,7 @@ def run(browser, width, height, touch):
     scale = frame.locator("#board .hero").bounding_box()["width"]
     periods = set()
     battle_colors = {}
+    portrait_heights = {}
     saw_luck = False
     for key in WIN:
         send(key)
@@ -87,6 +88,7 @@ def run(browser, width, height, touch):
             night = period == "night"
             assert frame.locator("#art .eye").count() == (2 if night else 0)
             if period not in battle_colors:
+                portrait_heights[period] = frame.locator("#art").bounding_box()["height"]
                 battle_colors[period] = frame.locator("#game").evaluate(
                     "game => getComputedStyle(game).backgroundImage")
                 assert frame.locator("#clock .moon").is_visible() == night
@@ -122,6 +124,7 @@ def run(browser, width, height, touch):
                 "Dusk in" if period == "day" else "Dawn in")
     assert saw_luck and periods == {"day", "night"}
     assert battle_colors["night"] != battle_colors["day"]
+    assert portrait_heights["night"] == portrait_heights["day"]
     assert state() == "won", frame.locator("#status").inner_text()
     send("r")
     send("h")
