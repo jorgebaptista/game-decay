@@ -16,7 +16,7 @@ def run(browser, width, height, touch):
     page.on("pageerror", lambda error: errors.append(str(error)))
     with ZipFile(Path(__file__).parents[1] / "build/Decay-web.zip") as archive:
         html = archive.read("index.html").decode()
-    wrapper = ('<iframe sandbox="allow-scripts" src="https://game.test/" '
+    wrapper = ('<iframe sandbox="allow-scripts" allowfullscreen src="https://game.test/" '
                'style="position:fixed;inset:0;border:none;width:100%;height:100%"></iframe>')
 
     def serve(route):
@@ -56,11 +56,22 @@ def run(browser, width, height, touch):
     if touch:
         frame.locator("#guide").tap()
     else:
-        page.keyboard.press("?")
+        # A keyboard user can still activate a deliberately focused button.
+        frame.locator("#quit").focus()
+        page.keyboard.press("Tab")
+        assert frame.evaluate("document.activeElement.id") == "guide"
+        page.keyboard.press("Enter")
     assert state() == "help"
     assert "+1 skill, -4 stamina" in frame.locator("#message").inner_text()
     bounds()
-    send(" ")
+    if not touch:
+        frame.locator("#full").click()
+        frame.wait_for_function("!!document.fullscreenElement", timeout=3000)
+        page.keyboard.press("Space")
+        assert state() == "title"
+        assert frame.evaluate("!!document.fullscreenElement")
+    else:
+        send(" ")
     send("e")
     assert state() == "map"
     bounds()
@@ -81,8 +92,17 @@ def run(browser, width, height, touch):
     battle_colors = {}
     portrait_heights = {}
     saw_luck = False
-    for key in WIN:
-        send(key)
+    for step, key in enumerate(WIN):
+        if not touch and step == 0:
+            frame.locator('#actions [data-key="s"] kbd').click()
+            assert frame.evaluate("!document.activeElement.matches('button')")
+        elif not touch and step == WIN.index(" "):
+            page.keyboard.press("Enter")
+            assert frame.locator("#rolls").inner_text()
+            assert frame.evaluate("!!document.fullscreenElement")
+            frame.evaluate("document.exitFullscreen()")
+        else:
+            send(key)
         bounds()
         if state() == "battle":
             period = frame.locator("#game").get_attribute("data-period")

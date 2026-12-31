@@ -132,6 +132,12 @@ var Module = {
   onAbort() { el('message').textContent = 'Could not load Decay. Reload with WebAssembly enabled.'; }
 };
 
+// A pointer click must not redirect the next roll to the last button clicked.
+// Keyboard activation has zero detail and keeps its Tab focus.
+document.addEventListener('click', event => {
+  if (event.detail > 0) event.target.closest('button')?.blur();
+}, true);
+
 document.addEventListener('keydown', event => {
   if (event.altKey || event.metaKey || event.ctrlKey) return;
   let key = event.key.toLowerCase();
