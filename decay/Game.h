@@ -1,46 +1,42 @@
 #pragma once
-#ifndef GAME_H
-#define GAME_H
-
-#include <iostream>
-#include <fstream>
-#include <sstream>
-#include <list>
-#include <vector>
-#include <algorithm>
-
-#include "FileSystem.h"
-#include "Tile.h"
-#include "World.h"
-#include "GameCharacter.h"
 #include "Player.h"
-#include "Enemy.h"
-#include "Equipment.h"
-#include "Trap.h"
+#include <map>
 
-class Game
-{
+enum class Phase { Title, Map, Battle, Luck, Chest, Trap, Won, Lost, Quit };
+enum class Overlay { None, Help, Restart, Quit };
+
+using View = std::map<std::string,std::string>;
+
+/// An input advances at most one decision. Only movement spends a world hour.
+class Game {
 public:
-	enum class difficulty { EASY, NORMAL, HARD}; // enum for difficulty
-
-	Game();
-	void init(difficulty diff); // difficulty of choice
-	void Render(bool isDay); // render the map (draw the map)
-	void Update(bool isDay); // update each character for movement and interaction
-	void Battle(); // check if player is on same spot as any other character to battle it
-	void Clean(); // clean all characters that are dead or interactables that were used
+    explicit Game(unsigned seed) : dice{std::mt19937(seed)} {}
+    void key(char input);
+    View view() const;
+    bool done() const { return phase == Phase::Quit; }
 
 private:
-	World* pWorld; // pointer for the world
-
-	Player* pPlayer; // create pointer to player
-	std::list<GameCharacter*> lpGameCharacters; // create a list of pointers to GameCharacters
-
-	std::list<Interactable*> lpInteractables; // create a list of pointers to Interactables: Equipment and traps
-
-	std::string deathScreen; // death drawing
-
-	void GameOver(); // end game
+    friend struct GameTest;
+    static constexpr int nightSkillBonus = 1;
+    static constexpr int nightStaminaCost = 4;
+    static std::string nightModifiers();
+    Dice dice;
+    World world;
+    Player player;
+    Level level = levels[1];
+    Phase phase = Phase::Title;
+    Overlay overlay = Overlay::None;
+    int turn = 0, target = -1, found = -1, round = 0, total = 0;
+    bool dealt = false;
+    std::string message, rolls;
+    int luckyDamage(bool success) const;
+    bool day() const { return turn % 24 < 12; }
+    void start(int difficulty);
+    void move(Point step);
+    void finishMove();
+    void battle(int enemy);
+    void roll();
+    void luck(bool spend);
+    void finishRound();
+    void hurt(int damage);
 };
-
-#endif // !GAME

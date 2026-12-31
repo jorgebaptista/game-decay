@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Decay</title>
+<style>%%STYLE%%</style>
+</head>
+<body>
+<main id="game" data-scene="title">
+  <div id="hills" aria-hidden="true">
+    <pre>
+        /\                     .
+   /\  /  \_       .      /\
+__/  \/  .  \   /\    ___/  \_   /\
+    /\  / \  \_/  \__/  /    /\/  \   _
+   /**\        /\      /\  _/   \   \_/ \__
+  /****\  /\  /**\    /  \      /\      .  \__
+ /******\/**\/****\  /    \    /**\   /\    .
+   /||\ /****\ ||   /\     \  /****\ /**\  /\
+.. :||:   ||   ||  /**\ .   ..  ||    ||  /**\_..</pre>
+    <pre>
+                                   .     /\
+                  .            /\    ___/  \
+                         /\   /  \__/  /    \_
+              /\     ___/  \_/    .       /\
+          ___/  \___/        /\     .    /**\
+     /\__/       .   /\     /**\   /\   /****\
+  __/       /\      /**\   /****\ /**\ /******\
+      /\   /**\    /****\    ||  /****\  /||\
+.._  /**\   ||  ..   ||   .  ||    ||  . :||: ..</pre>
+  </div>
+  <header>
+    <strong>DECAY</strong>
+    <div id="clock">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true">
+        <path class="sun" d="M11 0h2v4h-2zM11 20h2v4h-2zM0 11h4v2H0zM20 11h4v2h-4zM3 3h3v3H3zM18 3h3v3h-3zM3 18h3v3H3zM18 18h3v3h-3zM9 6h6v2h2v2h1v5h-2v2h-2v1H9v-2H7v-2H6V9h2V8h1z"/>
+        <path class="moon" d="M10 1h3v2h-2v3H9v6h2v3h3v2h6v-2h3v2h-2v2h-2v2h-3v2H8v-2H5v-2H3v-3H1V8h2V5h2V3h5zM18 2h2v3h3v2h-3v3h-2V7h-3V5h3z"/>
+      </svg>
+      <div><b id="time"></b> <span id="hour"></span><span id="change"></span></div>
+    </div>
+    <nav>
+      <button id="restart" title="Restart (R)"><kbd>R</kbd>estart</button>
+      <button id="quit" title="Quit (Q)"><kbd>Q</kbd>uit</button>
+      <button id="guide" title="How to play (?)"><kbd>?</kbd> Help</button>
+      <button id="full" aria-label="Toggle fullscreen" title="Fullscreen">[+]</button>
+    </nav>
+  </header>
+  <div id="vista"><canvas id="land" width="480" height="192" aria-label="A lone knight watches over the village below a mountain castle at dusk."></canvas>
+    <canvas id="logo" width="268" height="55" aria-label="Decay"></canvas>
+  </div>
+  <section id="stats">
+    <span>Skill <b id="skill"></b></span><span>Stamina <b id="stamina"></b></span>
+    <span>Luck <b id="luck"></b></span><span id="gear"></span>
+  </section>
+  <article>
+    <div id="stage">
+      <div id="board">
+        <div class="edge top" aria-hidden="true"></div>
+        <div class="edge bottom" aria-hidden="true"></div>
+        <div class="edge left" aria-hidden="true"></div>
+        <div class="edge right" aria-hidden="true"></div>
+        <div id="tiles" role="img" aria-label="Village map"></div>
+      </div>
+      <pre id="art" aria-hidden="true"></pre>
+      <div id="legend"><span><i>P</i> You</span><span><i>@</i> Goblin</span><span><i>?</i> Mystery</span><span><i>#</i> Wall</span></div>
+    </div>
+    <div id="panel">
+      <div id="status" aria-live="polite">
+        <div id="count"></div>
+        <h1 id="heading">Decay</h1>
+        <div id="rolls"></div>
+        <p id="message">Lighting the torches...</p>
+        <p id="risk"></p>
+        <div class="detail-line">
+          <svg id="lamp" width="28" height="38" viewBox="0 0 14 19" aria-label="Oil lamp" role="img" shape-rendering="crispEdges">
+            <path fill="#c99553" d="M5 0h4v1H5zM4 1h1v3H4zm5 0h1v3H9zM5 3h4v2H5zM3 5h8v1H3zM1 6h12v1H1zM2 7h1v8H2zm9 0h1v8h-1zM3 15h8v2H3zM1 17h12v2H1z"/>
+            <path fill="#6b422c" d="M3 7h8v8H3zM2 18h10v1H2z"/>
+            <path fill="#ffce80" d="M2 6h6v1H2zm2 10h5v1H4zm-2 1h3v1H2z"/>
+            <g id="flame">
+              <path fill="#ff922d" d="M7 7h1v3h1v1h1v2H9v2H5v-1H4v-3h1v-1h1V9h1z"/>
+              <path fill="#fff3ac" d="M6 11h1v1h1v3H6z"/>
+            </g>
+          </svg>
+          <p id="detail"></p>
+        </div>
+      </div>
+      <div id="choose"><span>Choose difficulty</span></div>
+      <div id="actions"></div>
+    </div>
+  </article>
+  <footer id="hint"></footer>
+</main>
+<script>%%LANDSCAPE%%</script>
+<script>%%INPUT%%</script>
+<script>%%GAME%%</script>
+</body>
+</html>
