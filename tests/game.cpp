@@ -31,6 +31,24 @@ struct GameTest {
         }
     }
 
+    static void battleLight() {
+        Game game = room();
+        game.world.goblins = {{{2,1}, 5, 18}};
+        game.turn = 10;
+        game.key('e');
+        const auto day = game.view();
+        game = room();
+        game.world.goblins = {{{2,1}, 5, 18}};
+        game.turn = 11;
+        game.key('e');
+        const auto night = game.view();
+        assert(day.at("period") == "day" && night.at("period") == "night");
+        assert(day.at("art") != night.at("art"));
+        assert(day.at("detail") == night.at("detail"));
+        game.key(' ');
+        assert(game.view().at("art") == night.at("art"));
+    }
+
     static void endings() {
         Game game = room();
         game.world.goblins = {{{2, 1}, 0, 1}};
@@ -150,6 +168,8 @@ struct GameTest {
             Game game(seed);
             game.key(level);
             auto& w = game.world;
+            assert(int(w.goblins.size()) >= game.level.minEnemies);
+            assert(int(w.goblins.size()) <= game.level.maxEnemies);
             std::queue<Point> visit;
             std::set<std::pair<int,int>> reached;
             visit.push(game.player.pos);
@@ -172,6 +192,7 @@ struct GameTest {
 
 int main() {
     GameTest::finalObject();
+    GameTest::battleLight();
     GameTest::endings();
     GameTest::decisions();
     GameTest::camera();

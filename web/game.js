@@ -89,10 +89,28 @@ function actions(next) {
   if (focus && !next.board) group.firstChild.focus({preventScroll:true});
 }
 
+function portrait(next) {
+  const art = el('art');
+  if (next.scene !== 'battle' || next.period !== 'night') {
+    art.textContent = next.art || '';
+    return;
+  }
+  // Keep the plain ASCII drawing intact, including its spacing and line breaks.
+  const parts = next.art.split('*');
+  art.textContent = parts.shift();
+  for (const part of parts) {
+    const eye = document.createElement('span');
+    eye.className = 'eye';
+    eye.textContent = '*';
+    art.append(eye, part);
+  }
+}
+
 function display(next) {
   root.dataset.scene = next.scene;
   root.dataset.period = next.period || '';
-  for (const name of ['heading','rolls','message','risk','detail','skill','stamina','luck','gear','art'])
+  portrait(next);
+  for (const name of ['heading','rolls','message','risk','detail','skill','stamina','luck','gear'])
     el(name).textContent = next[name] || '';
   el('time').textContent = next.time || '';
   el('hour').textContent = next.hour ? 'Hour ' + next.hour : '';

@@ -30,6 +30,19 @@ const char* goblin = R"(      ,---.
    /__|___|__\=++
      _/   \_   | )";
 
+const char* nightGoblin = R"(          _.-^-._
+        .'  / \  `.
+`-.____/  //   \\  \____.-'
+ \ `.\  `-.__ __.-'  /.' /
+  \  |  \_*_> <_*_/  |  /
+   \_| / `--. .--' \ |_/
+     ( \  /_ ^ _\  / )
+      \ .---------. /
+      |/VvVvVvVvVvV\|
+    __|\ ^ ^ ^ ^ ^ /|__
+ .-' /  `._______.'  \ `-.
+/   /  /  \_____/  \  \   \)";
+
 const char* chest = R"(     __________
     /_________/|
    |_________| |
@@ -130,7 +143,7 @@ View Game::view() const {
                                : "Short sight. Goblins move more often.";
     } else if (phase == Phase::Battle || phase == Phase::Luck) {
         const auto& enemy = world.goblins[target];
-        scene("battle", "Goblin  -  Round " + to_string(round), goblin,
+        scene("battle", "Goblin  -  Round " + to_string(round), daylight ? goblin : nightGoblin,
               phase == Phase::Battle ? " :Roll dice" : "y:Test luck|n:Accept");
         v["detail"] = "Goblin skill " + to_string(enemy.skill) + "  |  Stamina " + to_string(enemy.stamina);
         if (phase == Phase::Luck) {
