@@ -31,24 +31,41 @@ struct GameTest {
         }
     }
 
-    static void battleLight() {
+    static void nightCombat() {
         Game beforeDusk = room();
         beforeDusk.world.goblins = {{{2,1}, 5, 18}};
+        beforeDusk.player.skill = 20;
         beforeDusk.turn = 10;
         Game atDusk = beforeDusk;
         atDusk.turn = 11;
+        Game atDawn = beforeDusk;
+        atDawn.turn = 23;
         beforeDusk.key('e');
         atDusk.key('e');
+        atDawn.key('e');
         const auto day = beforeDusk.view();
         const auto night = atDusk.view();
         assert(day.at("period") == "day" && night.at("period") == "night");
         assert(day.at("art") != night.at("art"));
-        assert(day.at("detail") == night.at("detail"));
+        assert(day.at("detail") == "Goblin skill 5  |  Stamina 18");
+        assert(night.at("detail") == "Goblin skill 6  |  Stamina 14");
+        assert(atDawn.view().at("detail") == day.at("detail"));
+        assert(night.at("message").find("+1 skill, -4 stamina") != std::string::npos);
+        atDusk.key('?');
+        atDusk.key(' ');
+        assert(atDusk.view().at("detail") == night.at("detail"));
+        auto dice = beforeDusk.dice;
+        const auto heroRoll = std::to_string(dice.pair() + beforeDusk.player.skill);
+        const int baseRoll = dice.pair() + 5;
         beforeDusk.key(' ');
         atDusk.key(' ');
         assert(atDusk.view().at("art") == night.at("art"));
-        assert(beforeDusk.view().at("rolls") == atDusk.view().at("rolls"));
-        assert(beforeDusk.view().at("message") == atDusk.view().at("message"));
+        const auto prefix = "You " + heroRoll + "  vs  Goblin ";
+        assert(beforeDusk.view().at("rolls") == prefix + std::to_string(baseRoll));
+        assert(atDusk.view().at("rolls") == prefix + std::to_string(baseRoll + 1));
+        atDusk.key('n');
+        assert(atDusk.view().at("detail") == "Goblin skill 6  |  Stamina 12");
+        assert(atDusk.turn == 12);
     }
 
     static void endings() {
@@ -194,7 +211,7 @@ struct GameTest {
 
 int main() {
     GameTest::finalObject();
-    GameTest::battleLight();
+    GameTest::nightCombat();
     GameTest::endings();
     GameTest::decisions();
     GameTest::camera();

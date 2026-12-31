@@ -5,8 +5,8 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 # Seed 2 on Easy. Spaces roll, n declines luck or moves north.
-WIN = ("ssyeen n n n n n n n eeeee n n n n n n n sness n n n n n n n n "
-       "nneeensenseee n n n n n n n n n snssene n n n n n n n n n n ")
+WIN = ("ssyeen n n n n n n n eeeee n n n n n n n sness n n n n n n n"
+       "nensnnesseeeee n n n n n n n n n snsssee n n n n n n n n n n ")
 
 
 def run(browser, width, height, touch):
@@ -58,6 +58,7 @@ def run(browser, width, height, touch):
     else:
         page.keyboard.press("?")
     assert state() == "help"
+    assert "+1 skill, -4 stamina" in frame.locator("#message").inner_text()
     bounds()
     send(" ")
     send("e")
@@ -88,7 +89,18 @@ def run(browser, width, height, touch):
             night = period == "night"
             assert frame.locator("#art .eye").count() == (2 if night else 0)
             if period not in battle_colors:
-                portrait_heights[period] = frame.locator("#art").bounding_box()["height"]
+                message = frame.locator("#message").inner_text()
+                assert ("+1 skill, -4 stamina" in message) == night
+                art = frame.locator("#art")
+                # Center the whole drawing. Each row must start in the same column.
+                assert art.evaluate("""el => {
+                    const style = getComputedStyle(el);
+                    return style.textAlign === 'left' && style.whiteSpace === 'pre';
+                }""")
+                portrait = art.bounding_box()
+                stage = frame.locator("#stage").bounding_box()
+                assert abs(portrait["x"] + portrait["width"]/2 - stage["x"] - stage["width"]/2) < 1
+                portrait_heights[period] = portrait["height"]
                 battle_colors[period] = frame.locator("#game").evaluate(
                     "game => getComputedStyle(game).backgroundImage")
                 assert frame.locator("#clock .moon").is_visible() == night

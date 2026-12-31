@@ -17,6 +17,9 @@ public:
 
 private:
     friend struct GameTest;
+    static constexpr int nightSkillBonus = 1;
+    static constexpr int nightStaminaCost = 4;
+    static std::string nightModifiers();
     Dice dice;
     World world;
     Player player;

@@ -104,13 +104,25 @@ void Game::finishMove() {
     if (enemy >= 0) battle(enemy);
 }
 
+std::string Game::nightModifiers() {
+    return "+" + to_string(nightSkillBonus) + " skill, -" + to_string(nightStaminaCost) + " stamina";
+}
+
 void Game::battle(int enemy) {
     target = enemy;
     phase = Phase::Battle;
     round = 1;
     rolls.clear();
     if (!message.empty()) message += " ";
-    message += "A goblin blocks your path.";
+    if (day()) {
+        message += "A goblin blocks your path.";
+    } else {
+        // The encounter hour is fixed. Apply the trade-off only on entry.
+        auto& goblin = world.goblins[target];
+        goblin.skill += nightSkillBonus;
+        goblin.stamina = std::max(1, goblin.stamina - nightStaminaCost);
+        message += "A goblin attacks!\n(" + nightModifiers() + ")";
+    }
 }
 
 void Game::roll() {

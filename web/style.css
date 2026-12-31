@@ -68,7 +68,7 @@ article { flex:1; display:flex; align-items:center; justify-content:space-evenly
 #board .wall,#legend span:nth-child(4) i { color:var(--stone) }
 #legend { gap:16px; font-size:14px; color:var(--muted) }
 #legend i { font-style:normal; font-weight:bold }
-#art { color:var(--gold); font:bold clamp(18px,2.4vw,23px)/1.2 monospace; margin:0; white-space:pre }
+#art { color:var(--gold); font:bold clamp(18px,2.4vw,23px)/1.2 monospace; margin:0; white-space:pre; text-align:left }
 [data-scene=battle] #art { font-size:clamp(16px,2.4vw,23px); line-height:1.04 }
 #art .eye { color:#ffcb78; text-shadow:0 0 3px #ff5b24,0 0 10px #f32d12,0 0 18px #d22309 }
 #panel { width:43% }

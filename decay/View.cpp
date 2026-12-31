@@ -101,6 +101,7 @@ View Game::view() const {
             "Move with arrows or N S E W. Walls (#) cost 2 stamina.\n"
             "A ? hides gear or a trap. New gear replaces the old.\n"
             "At night you see less and goblins move more often.\n"
+            "Night goblins start with " + nightModifiers() + ".\n"
             "Each side rolls two dice plus skill. Higher hits for 2.\n"
             "Spend 1 luck to try for a better result. Roll at or below\n"
             "your current luck to succeed. A failed check hurts you.\n"
