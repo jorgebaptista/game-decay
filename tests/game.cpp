@@ -1,4 +1,5 @@
 #include "Game.h"
+#include "Equipment.h"
 #include <cassert>
 #include <iostream>
 #include <queue>
@@ -29,6 +30,48 @@ struct GameTest {
             game.key('s');
             assert(game.turn == 2);
         }
+    }
+
+    static void chestArt() {
+        std::set<std::string> drawings;
+        for (size_t i = 0; i < gear.size(); ++i) {
+            Game game = room();
+            game.world.tiles[1][2] = char('0' + i);
+            game.key('e');
+            const auto view = game.view();
+            assert(view.at("heading") == gear[i].name);
+            assert(view.at("art").find(gear[i].art) == 0);
+            assert(view.at("closedChest") != view.at("art"));
+            assert(drawings.insert(view.at("art")).second);
+            assert(game.turn == 0);
+            game.key('y');
+            assert(game.player.gear == int(i) && game.turn == 1);
+        }
+    }
+
+    static void swapPreview() {
+        Game game = room();
+        game.player.skill = 9;
+        game.player.maxStamina = 19;
+        game.player.maxLuck = 9;
+        game.player.equip(3); // Bulwark
+        game.world.tiles[1][2] = '4'; // Magic Sword
+        game.key('e');
+        const auto view = game.view();
+        assert(view.at("message").find("Replace Bulwark?") == 0);
+        assert(view.at("detail") == "Skill        7 -> 19 (+12)\n"
+                                     "Max stamina 34 -> 14 (-20)\n"
+                                     "Max luck     7 ->  6 (-1)");
+        Game keep = game;
+        keep.key('n');
+        assert(keep.player.gear == 3 && keep.player.maxStamina == 34);
+        game.key('y');
+        assert(game.player.skill == 19 && game.player.maxStamina == 14 && game.player.maxLuck == 6);
+        game = room();
+        game.player.equip(0);
+        game.world.tiles[1][2] = '2'; // Axe
+        game.key('e');
+        assert(game.view().at("detail").find(" (0)") != std::string::npos);
     }
 
     static void nightCombat() {
@@ -211,6 +254,8 @@ struct GameTest {
 
 int main() {
     GameTest::finalObject();
+    GameTest::chestArt();
+    GameTest::swapPreview();
     GameTest::nightCombat();
     GameTest::endings();
     GameTest::decisions();

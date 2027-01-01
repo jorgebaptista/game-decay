@@ -91,6 +91,15 @@ function actions(next) {
 
 function portrait(next) {
   const art = el('art');
+  if (next.scene === 'chest') {
+    if (frame.scene === 'chest' && next.art === frame.art) return;
+    art.dataset.closed = next.closedChest;
+    const reveal = document.createElement('span');
+    reveal.textContent = next.art;
+    art.replaceChildren(reveal);
+    return;
+  }
+  delete art.dataset.closed;
   if (next.scene !== 'battle' || next.period !== 'night') {
     art.textContent = next.art || '';
     return;
@@ -112,6 +121,19 @@ function display(next) {
   portrait(next);
   for (const name of ['heading','rolls','message','risk','detail','skill','stamina','luck','gear'])
     el(name).textContent = next[name] || '';
+  if (next.scene === 'chest') {
+    const detail = el('detail');
+    detail.replaceChildren();
+    for (const part of next.detail.split(/(\([+-]\d+\))/)) {
+      if (!part.startsWith('(')) detail.append(part);
+      else {
+        const change = document.createElement('b');
+        change.className = part[1] === '+' ? 'gain' : 'loss';
+        change.textContent = part;
+        detail.append(change);
+      }
+    }
+  }
   el('time').textContent = next.time || '';
   el('hour').textContent = next.hour ? 'Hour ' + next.hour : '';
   el('change').textContent = next.change || '';

@@ -104,6 +104,22 @@ def run(browser, width, height, touch):
         else:
             send(key)
         bounds()
+        if step == 1:
+            assert state() == "chest"
+            assert frame.locator("#heading").inner_text() == "Magic Sword"
+            art = frame.locator("#art")
+            assert art.inner_text() == frame.evaluate("Module.frame.art")
+            assert frame.evaluate("document.getElementById('art').dataset.closed === Module.frame.closedChest")
+            reveal = art.locator("span")
+            assert reveal.evaluate("e => getComputedStyle(e).animationName") == "uncover"
+            reveal.evaluate("e => Promise.all(e.getAnimations().map(a => a.finished))")
+            assert art.evaluate("e => getComputedStyle(e, '::before').visibility") == "hidden"
+            page.emulate_media(reduced_motion="reduce")
+            assert reveal.evaluate("e => e.getAnimations().length") == 0
+            assert art.evaluate("e => getComputedStyle(e, '::before').content") == "none"
+            page.emulate_media(reduced_motion="no-preference")
+        elif step == 2:
+            assert not frame.locator("#art[data-closed]").count()
         if state() == "battle":
             period = frame.locator("#game").get_attribute("data-period")
             night = period == "night"
@@ -172,6 +188,17 @@ def run(browser, width, height, touch):
     assert state() == "quit"
     send("r")
     assert state() == "title"
+    # Seed 1 offers a Magic Wand, then a Magic Sword.
+    frame.evaluate("Module._beginGame(1)")
+    for key in "eeeyess":
+        send(key)
+    assert state() == "chest"
+    bounds()
+    assert frame.locator("#message").inner_text().startswith("Replace Magic Wand?")
+    assert frame.locator("#detail .gain").all_text_contents() == ["(+5)"]
+    assert frame.locator("#detail .loss").all_text_contents() == ["(-4)", "(-2)"]
+    send("n")
+    assert frame.locator("#gear").inner_text() == "Magic Wand"
     assert not errors, errors
     page.close()
     print(f"Passed {width}x{height} {'touch' if touch else 'keyboard'}")
