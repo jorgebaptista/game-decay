@@ -6,6 +6,8 @@ A turn-based ASCII adventure by Jorge Baptista. You made an oath to rid a villag
 
 ## Play
 
+[Play Decay on itch.io](https://jorgebaptista.itch.io/decay) · [Download the latest release](https://github.com/jorgebaptista/game-decay/releases/latest)
+
 Open the browser build's `index.html`, or extract the Windows ZIP and run `Decay.exe` on 64-bit Windows 10 or 11. Both versions work offline. The browser build also has touch controls. Each run starts fresh.
 
 | Action | Key |
@@ -16,9 +18,9 @@ Open the browser build's `index.html`, or extract the Windows ZIP and run `Decay
 | Accept or decline | Y or N |
 | Guide, restart, quit | ?, R, Q |
 
-You are `P`. Defeat every `@` to win. A `?` hides equipment or a trap. Walking into a wall (`#`) costs two stamina. You can carry one item. Anything you leave behind is lost.
+You are `P`. Defeat every `@` to win. A `?` hides equipment or a trap. Walking into a wall (`#`) costs two stamina. Each of the six items has its own ASCII drawing above the open chest. Compare your current and proposed skill, maximum stamina and maximum luck before equipping it. The numbers in parentheses include the cost of giving up your old item. You can carry one item. Anything you leave behind is lost.
 
-Day and night each last 12 moves. The clock counts down to dusk or dawn. The visible map shrinks at night, but the tiles keep their size. In the browser, a small oil lamp casts light around `P`. The glow is cosmetic and stays steady if your device requests reduced motion.
+Day and night each last 12 moves. The clock counts down to dusk or dawn. The visible map shrinks at night, but the tiles keep their size. In the browser, a small oil lamp casts light around `P`. The glow is cosmetic. With reduced motion enabled, the light stays steady and the chest opens instantly.
 
 Goblins are the only enemy. Each run starts with 4–7 on Easy, 7–12 on Normal or 15–25 on Hard. Each goblin has its own skill and stamina. At night their chance to attempt a move rises from 30% to 90% per step. A goblin that enters combat at night gains 1 skill and starts with 4 less stamina. The displayed stats already include both changes. Combat takes no world time, so the bonus lasts for the whole fight.
 

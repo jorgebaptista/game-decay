@@ -47,12 +47,21 @@ const char* nightGoblin = R"(         ,---.
     /___|_____|___\
      _/_/     \_\_)";
 
-const char* chest = R"(     __________
-    /_________/|
-   |_________| |
-   |===|o|===| |
-   |   |_|   | /
-   |_________|/ )";
+const char* closedChest = R"(    .----.-----.----.
+   /____/_______\____\
+   |====|==[o]==|====|
+   | :  |  '-'  |  : |
+   |____|_______|____|
+    '--'         '--')";
+
+const char* openChest = R"(    .----.-----.----.
+   /____/_______\____\
+   | .-------------. |
+   |/  * .  +  . *  \|
+  /__o___o___o___o____\
+  |=====|==[o]==|=====|
+  |_____|_______|_____|
+   '--'           '--')";
 
 const char* snare = R"(      \ | /
     --  *  --
@@ -79,9 +88,17 @@ const char* grave = R"(         +
 
 string signedValue(int n) { return (n > 0 ? "+" : "") + to_string(n); }
 
-string bonuses(const Equipment& item) {
-    return signedValue(item.skill) + " skill  " + signedValue(item.stamina)
-        + " stamina  " + signedValue(item.luck) + " luck";
+string comparison(const Player& current, int found) {
+    Player after = current;
+    after.equip(found);
+    auto row = [](const char* label, int before, int next) {
+        return string(label) + (before < 10 ? " " : "") + to_string(before)
+            + " -> " + (next < 10 ? " " : "") + to_string(next)
+            + " (" + signedValue(next - before) + ")";
+    };
+    return row("Skill       ", current.skill, after.skill) + "\n"
+         + row("Max stamina ", current.maxStamina, after.maxStamina) + "\n"
+         + row("Max luck    ", current.maxLuck, after.maxLuck);
 }
 }
 
@@ -160,11 +177,13 @@ View Game::view() const {
             v["rolls"] = "Last roll: " + rolls;
         }
     } else if (phase == Phase::Chest) {
-        scene("chest", gear[found].name, chest, "y:Equip|n:Leave");
-        v["message"] = player.gear < 0 ? "Equip this item? Anything left behind is lost."
-            : "Replace " + v["gear"] + "? The old item will be lost.";
-        v["detail"] = bonuses(gear[found]);
-        if (player.gear >= 0) v["detail"] += "\nOld: " + bonuses(gear[player.gear]);
+        const bool swapping = player.gear >= 0;
+        scene("chest", gear[found].name, string(gear[found].art) + "\n" + openChest,
+              swapping ? "y:Swap|n:Keep old" : "y:Equip|n:Leave");
+        v["closedChest"] = closedChest;
+        v["message"] = swapping ? "Replace " + v["gear"] + "?\nYou lose it if you swap."
+                                : "Equip this item? Anything left behind is lost.";
+        v["detail"] = comparison(player, found);
     } else if (phase == Phase::Trap) {
         scene("trap", "A hidden trap", snare, "y:Test luck|n:Accept");
     } else {
